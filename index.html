@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Study Hub</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#7dd3fc; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+      --radius:12px; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#071227 0%, #0d1b2a 100%);color:#e6eef6;min-height:100vh;padding:28px}
+    .wrap{max-width:980px;margin:0 auto}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    h1{margin:0;font-size:20px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .searchRow{display:flex;gap:8px;margin-top:8px}
+    input[type="search"], input[type="text"]{flex:1;padding:10px 12px;border-radius:10px;border:none;background:var(--glass);color:inherit;outline:3px solid transparent}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;color:var(--accent);cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:14px;margin-top:14px}
+    @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+    .bookmarks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .bm{background:rgba(255,255,255,0.02);padding:8px 10px;border-radius:8px;font-size:14px;color:var(--muted);text-decoration:none}
+    .notes{height:300px;width:100%;padding:10px;border-radius:8px;background:rgba(0,0,0,0.25);border:none;color:inherit}
+    .sideSection{display:flex;flex-direction:column;gap:10px}
+    .small{font-size:13px;color:var(--muted)}
+    .linkList{display:flex;flex-direction:column;gap:6px}
+    .actionRow{display:flex;gap:8px;margin-top:10px}
+    label{font-size:13px;color:var(--muted)}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#04202b;border:none}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    footer{margin-top:16px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 class="small">Study Hub</h1>
+        <div class="small">A safe personal homepage for schoolwork</div>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="small">Quick search (uses DuckDuckGo)</div>
+      <div class="searchRow" style="margin-top:8px">
+        <input id="q" type="search" placeholder="Search web or type a site (e.g., khan academy)" />
+        <button id="searchBtn" class="btn-primary">Search</button>
+        <button id="addBookmark" class="btn-ghost">Save Bookmark</button>
+      </div>
+
+      <div style="margin-top:12px" class="small">Bookmarks</div>
+      <div id="bookmarks" class="bookmarks"></div>
+
+      <div style="margin-top:12px" class="small">Saved resources</div>
+      <div id="resources" class="linkList"></div>
+
+      <div style="margin-top:12px" class="small">Notes (autosaved)</div>
+      <textarea id="notes" class="notes" placeholder="Write study notes, homework, reminders..."></textarea>
+
+      <div class="actionRow">
+        <button id="exportNotes" class="btn-ghost">Export Notes</button>
+        <button id="clearAll" class="btn-ghost">Clear Local Data</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="small">How to use</div>
+        <ol style="color:var(--muted)">
+          <li>Type a query and press <strong>Search</strong> (DuckDuckGo).</li>
+          <li>To save a bookmark: type/paste a site URL or open a page and paste it into the search box, then click <strong>Save Bookmark</strong>.</li>
+          <li>Notes are saved automatically to your Chromebook's local storage.</li>
+          <li>To keep resources available offline: save PDFs to your Google Drive or Files app if your school allows it.</li>
+        </ol>
+
+        <hr style="opacity:0.06;margin:12px 0">
+
+        <div class="small">Requesting school access — polite template</div>
+        <div style="color:var(--muted);font-size:13px;margin-top:6px">
+          Hello [Admin/Teacher],
+          <br><br>
+          I need access to [website/resource] for class/homework on my Chromebook. Could you please allow it or suggest an approved alternative? I appreciate any guidance.
+          <br><br>
+          Thanks,<br>[Your name & class]
+        </div>
+      </div>
+
+      <div class="card sideSection">
+        <div>
+          <div class="small">Quick actions</div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button id="openDrive" class="btn-ghost">Open Google Drive</button>
+            <button id="openKhan" class="btn-ghost">Khan Academy</button>
+            <button id="openDocs" class="btn-ghost">Google Docs</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="small">Upload file (local only)</div>
+          <input id="fileInput" type="file" />
+          <div class="small" style="margin-top:6px;color:var(--muted)">Files are not uploaded anywhere — stored in browser session for quick access.</div>
+        </div>
+
+        <div>
+          <div class="small">Saved files</div>
+          <div id="files" style="color:var(--muted);font-size:13px"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Tip: if a site is blocked by school, ask a teacher/admin — they may whitelist it if it's required for class.
+    </footer>
+  </div>
+
+<script>
+  // Basic localStorage-backed study hub
+  const q = document.getElementById('q');
+  const searchBtn = document.getElementById('searchBtn');
+  const bookmarksEl = document.getElementById('bookmarks');
+  const addBookmarkBtn = document.getElementById('addBookmark');
+  const notes = document.getElementById('notes');
+  const resourcesEl = document.getElementById('resources');
+  const exportNotes = document.getElementById('exportNotes');
+  const clearAll = document.getElementById('clearAll');
+  const openDrive = document.getElementById('openDrive');
+  const openKhan = document.getElementById('openKhan');
+  const openDocs = document.getElementById('openDocs');
+  const fileInput = document.getElementById('fileInput');
+  const filesEl = document.getElementById('files');
+
+  function search(query){
+    if(!query) return;
+    // Use DuckDuckGo for privacy-friendly searches
+    const url = 'https://duckduckgo.com/?q=' + encodeURIComponent(query);
+    window.open(url, '_blank');
+  }
+
+  searchBtn.addEventListener('click', ()=> search(q.value));
+  q.addEventListener('keydown', e => { if(e.key === 'Enter') search(q.value) });
+
+  // Bookmarks stored in localStorage
+  function loadBookmarks(){
+    const bm = JSON.parse(localStorage.getItem('study_bookmarks') || '[]');
+    bookmarksEl.innerHTML = '';
+    bm.forEach((b, i) => {
+      const a = document.createElement('a');
+      a.href = b.url;
+      a.target = '_blank';
+      a.className = 'bm';
+      a.textContent = b.title || b.url;
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.style.marginLeft='8px';
+      del.style.border='none';
+      del.style.background='transparent';
+      del.style.color='rgba(255,255,255,0.35)';
+      del.style.cursor='pointer';
+      del.onclick = (ev)=>{ ev.preventDefault(); removeBookmark(i); };
+      const wrap = document.createElement('span');
+      wrap.style.display='inline-flex';
+      wrap.style.alignItems='center';
+      wrap.appendChild(a);
+      wrap.appendChild(del);
+      bookmarksEl.appendChild(wrap);
+    });
+  }
+  function saveBookmark(url, title){
+    const arr = JSON.parse(localStorage.getItem('study_bookmarks') || '[]');
+    arr.push({url, title});
+    localStorage.setItem('study_bookmarks', JSON.stringify(arr));
+    loadBookmarks();
+  }
+  function removeBookmark(i){
+    const arr = JSON.parse(localStorage.getItem('study_bookmarks') || '[]');
+    arr.splice(i,1);
+    localStorage.setItem('study_bookmarks', JSON.stringify(arr));
+    loadBookmarks();
+  }
+  addBookmarkBtn.addEventListener('click', ()=>{
+    const value = q.value.trim();
+    if(!value) return alert('Type a site URL or name into the box first.');
+    // If looks like a URL, use it; otherwise search URL placeholder
+    const url = value.match(/^https?:\/\//) ? value : 'https://' + value;
+    saveBookmark(url, value);
+  });
+
+  // Notes autosave
+  notes.value = localStorage.getItem('study_notes') || '';
+  notes.addEventListener('input', ()=> localStorage.setItem('study_notes', notes.value));
+
+  exportNotes.addEventListener('click', ()=>{
+    const blob = new Blob([notes.value], {type:'text/plain'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'notes.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  clearAll.addEventListener('click', ()=>{
+    if(confirm('Clear saved bookmarks, notes and files?')) {
+      localStorage.removeItem('study_bookmarks');
+      localStorage.removeItem('study_notes');
+      localStorage.removeItem('study_files');
+      loadBookmarks(); notes.value=''; filesEl.innerHTML='';
+    }
+  });
+
+  // Quick resource links
+  function loadResources(){
+    const defaultRes = [
+      {title:'Khan Academy', url:'https://www.khanacademy.org/'},
+      {title:'Wolfram Alpha', url:'https://www.wolframalpha.com/'},
+      {title:'Coursera', url:'https://www.coursera.org/'}
+    ];
+    const res = JSON.parse(localStorage.getItem('study_resources') || JSON.stringify(defaultRes));
+    resourcesEl.innerHTML='';
+    res.forEach(r=>{
+      const a = document.createElement('a');
+      a.href = r.url; a.target='_blank';
+      a.textContent = r.title; a.className='bm';
+      resourcesEl.appendChild(a);
+    });
+  }
+
+  // Quick open
+  openDrive.addEventListener('click', ()=> window.open('https://drive.google.com', '_blank'));
+  openKhan.addEventListener('click', ()=> window.open('https://www.khanacademy.org', '_blank'));
+  openDocs.addEventListener('click', ()=> window.open('https://docs.google.com', '_blank'));
+
+  // Files (browser-only)
+  function loadFiles(){
+    const f = JSON.parse(localStorage.getItem('study_files') || '[]');
+    filesEl.innerHTML='';
+    f.forEach((file, i)=>{
+      const div = document.createElement('div');
+      div.textContent = file.name + ' (' + file.size + ' bytes)';
+      const dl = document.createElement('button');
+      dl.textContent = 'Download';
+      dl.style.marginLeft='8px';
+      dl.onclick = ()=>{
+        const blob = b64toBlob(file.data, file.type);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      };
+      div.appendChild(dl);
+      filesEl.appendChild(div);
+    });
+  }
+
+  fileInput.addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      const dataUrl = ev.target.result;
+      // store name, size, type, base64
+      const arr = JSON.parse(localStorage.getItem('study_files') || '[]');
+      arr.push({name:file.name, size:file.size, type:file.type, data: dataUrl});
+      localStorage.setItem('study_files', JSON.stringify(arr));
+      loadFiles();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function b64toBlob(dataUrl, type){
+    const parts = dataUrl.split(',');
+    const byteString = atob(parts[1]);
+    const ab = new Uint8Array(byteString.length);
+    for(let i=0;i<byteString.length;i++) ab[i]=byteString.charCodeAt(i);
+    return new Blob([ab], {type:type || 'application/octet-stream'});
+  }
+
+  // Initialize
+  loadBookmarks(); loadResources(); loadFiles();
+</script>
+</body>
+</html>
